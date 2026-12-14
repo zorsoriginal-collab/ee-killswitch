@@ -1,9 +1,9 @@
-# EE Kill Switch для Windows: закрывает приложение Claude, если IP не эстонский.
-# Запускается автоматически при входе в систему (см. install.ps1).
+﻿# EE Kill Switch for Windows: closes the Claude app when the IP is not Estonian.
+# Started automatically at logon (see install.ps1).
 
 $Allowed       = 'EE'
-$RecheckSec    = 60     # как часто перепроверять IP, если сеть не менялась
-$AppPathRegex  = 'AnthropicClaude|\\WindowsApps\\[^\\]*Claude|\\Programs\\Claude'  # только приложение Claude, не Claude Code CLI
+$RecheckSec    = 60     # how often to re-check the IP when the network has not changed
+$AppPathRegex  = 'AnthropicClaude|\\WindowsApps\\[^\\]*Claude|\\Programs\\Claude'  # Claude desktop app only, not the Claude Code CLI
 
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
@@ -18,7 +18,7 @@ function Log($msg) {
     } catch {}
 }
 
-# Только один экземпляр.
+# Single instance only.
 $mutex = New-Object System.Threading.Mutex($false, 'Local\EEKillSwitch')
 if (-not $mutex.WaitOne(0)) { exit }
 
@@ -28,8 +28,8 @@ $sources = @(
     @{ Url = 'https://ipwho.is/';                        Parse = { param($t) if ($t -match '"country_code"\s*:\s*"([A-Za-z]{2})"') { $Matches[1].ToUpper() } } }
 )
 
-# Страна считается известной, если двое ответили одинаково (или ответил один, остальные упали).
-# Расхождение или отсутствие ответов даёт $null: это «не Эстония».
+# Country is known if two sources agree (or one answers and the rest fail).
+# Disagreement or no answers gives $null, treated as "not Estonia".
 function Get-Country {
     $counts = @{}
     foreach ($s in $sources) {
@@ -55,30 +55,30 @@ function Stop-ClaudeApp {
             try { Stop-Process -Id $_.Id -Force -ErrorAction Stop; $killed++ } catch {}
         }
     }
-    if ($killed) { Log "Закрыто процессов Claude: $killed" }
+    if ($killed) { Log "Stopped Claude processes: $killed" }
 }
 
-# При смене сети (VPN вкл/выкл, Wi-Fi) прежний результат сбрасывается сразу.
+# On a network change (VPN on/off, Wi-Fi) the previous result is dropped at once.
 $global:netChanged = $true
 Register-ObjectEvent -InputObject ([System.Net.NetworkInformation.NetworkChange]) `
     -EventName NetworkAddressChanged -Action { $global:netChanged = $true } | Out-Null
 
-$country   = $null    # неизвестно = блокируем
+$country   = $null    # unknown = block
 $checkedAt = [DateTime]::MinValue
-Log "Запущен"
+Log "Started"
 
 while ($true) {
     if ($global:netChanged) {
         $global:netChanged = $false
-        $country = $null                    # сразу «не Эстония», пока не проверим
+        $country = $null                    # treated as "not Estonia" until checked
         Stop-ClaudeApp
         $country = Get-Country
         $checkedAt = Get-Date
-        Log "Сеть изменилась, страна: $country"
+        Log "Network changed, country: $country"
     }
     elseif (((Get-Date) - $checkedAt).TotalSeconds -ge $RecheckSec) {
         $new = Get-Country
-        if ($new -ne $country) { Log "Страна: $country -> $new" }
+        if ($new -ne $country) { Log "Country: $country -> $new" }
         $country = $new
         $checkedAt = Get-Date
     }

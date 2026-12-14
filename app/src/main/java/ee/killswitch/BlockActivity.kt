@@ -33,7 +33,12 @@ class BlockActivity : Activity() {
     private var targetPkg: String? = null
 
     private val receiver = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) = show(i.getStringExtra(EXTRA_COUNTRY), false)
+        override fun onReceive(c: Context, i: Intent) {
+            val country = i.getStringExtra(EXTRA_COUNTRY)
+            show(country, false)
+            // Эстония подтверждена: сразу возвращаем пользователя в Claude.
+            if (country == Config.ALLOWED_COUNTRY && targetPkg != null) openTarget()
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,7 +85,11 @@ class BlockActivity : Activity() {
 
     private fun runCheck() {
         show(null, true)
-        scope.launch { show(GeoChecker.check(), false) }
+        scope.launch {
+            val c = GeoChecker.check()
+            show(c, false)
+            if (c == Config.ALLOWED_COUNTRY && targetPkg != null) openTarget()
+        }
     }
 
     private fun show(country: String?, checking: Boolean) {
@@ -101,7 +110,7 @@ class BlockActivity : Activity() {
     }
 
     private fun openTarget() {
-        if (!GeoChecker.isAllowedCached()) { runCheck(); return }
+        if (!GeoChecker.isAllowed()) { runCheck(); return }
         val pkg = targetPkg
         val launch = pkg?.let { packageManager.getLaunchIntentForPackage(it) }
         if (launch != null) startActivity(launch)

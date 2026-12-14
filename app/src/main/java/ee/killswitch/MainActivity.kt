@@ -24,7 +24,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         val pad = (24 * resources.displayMetrics.density).toInt()
         status = TextView(this).apply { textSize = 18f }
-        ip = TextView(this).apply { textSize = 18f; setPadding(0, pad / 2, 0, pad / 2) }
+        ip = TextView(this).apply { textSize = 16f; setPadding(0, pad / 2, 0, pad / 2) }
         val enable = Button(this).apply {
             text = "Открыть настройки спец. возможностей"
             setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
@@ -56,7 +56,8 @@ class MainActivity : Activity() {
         scope.launch {
             val c = GeoChecker.check()
             ip.text = "Страна IP: ${c ?: "не определена"}" +
-                if (c == Config.ALLOWED_COUNTRY) " ✓" else " ✗"
+                (if (c == Config.ALLOWED_COUNTRY) " ✓" else " ✗") +
+                "\n\n" + GeoChecker.lastReport
         }
     }
 

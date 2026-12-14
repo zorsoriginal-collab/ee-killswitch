@@ -4,7 +4,6 @@ import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Network
-import android.net.NetworkCapabilities
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import kotlinx.coroutines.CoroutineScope
@@ -18,18 +17,19 @@ class KillSwitchService : AccessibilityService() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var checkJob: Job? = null
+    private var lastBlockAt = 0L
 
+    // Только смена самой сети (включили/выключили VPN, Wi-Fi <-> мобильная),
+    // а не любые мелкие изменения её свойств.
     private val netCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) = onNetworkChanged()
         override fun onLost(network: Network) = onNetworkChanged()
-        override fun onCapabilitiesChanged(n: Network, c: NetworkCapabilities) = onNetworkChanged()
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         getSystemService(ConnectivityManager::class.java)
             .registerDefaultNetworkCallback(netCallback)
-        recheck()
     }
 
     override fun onDestroy() {
@@ -44,14 +44,15 @@ class KillSwitchService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         val pkg = event.packageName?.toString() ?: return
-        if (pkg == packageName) return
-        if (!isProtected(pkg)) return
-        if (GeoChecker.isAllowedCached()) return
+        if (pkg == packageName || !isProtected(pkg)) return
 
-        // Нет свежего подтверждения, что IP эстонский: сразу закрываем, потом проверяем.
-        val fresh = GeoChecker.isFresh()
-        block(pkg, checking = !fresh)
-        if (!fresh) recheck()
+        if (GeoChecker.isAllowed()) {
+            // Эстония подтверждена. Если результат старый, перепроверяем в фоне.
+            if (GeoChecker.isStale()) recheck(force = false)
+            return
+        }
+        block(pkg, checking = true)
+        recheck(force = false)
     }
 
     private fun isProtected(pkg: String): Boolean = when (pkg) {
@@ -60,10 +61,10 @@ class KillSwitchService : AccessibilityService() {
         else -> false
     }
 
-    /** Пакет, который сейчас на экране, если это Claude или браузер с claude.ai. */
     private fun protectedInForeground(): String? =
         rootInActiveWindow?.packageName?.toString()?.takeIf { isProtected(it) }
 
+    /** Ищет в окне браузера адресную строку с claude.ai. */
     private fun containsDomain(node: AccessibilityNodeInfo?, depth: Int): Boolean {
         if (node == null || depth > 25) return false
         val id = node.viewIdResourceName.orEmpty()
@@ -80,24 +81,30 @@ class KillSwitchService : AccessibilityService() {
     private fun onNetworkChanged() {
         GeoChecker.invalidate()
         scope.launch {
-            // Если Claude открыт прямо сейчас, выкидываем сразу, не дожидаясь проверки.
             protectedInForeground()?.let { block(it, checking = true) }
-            recheck()
+            recheck(force = true)
         }
     }
 
-    private fun recheck() {
+    private fun recheck(force: Boolean) {
+        if (!force && checkJob?.isActive == true) return
         checkJob?.cancel()
         checkJob = scope.launch {
             val country = GeoChecker.check()
-            sendBroadcast(Intent(BlockActivity.ACTION_RESULT).setPackage(packageName)
-                .putExtra(BlockActivity.EXTRA_COUNTRY, country))
-            val fg = protectedInForeground()
-            if (fg != null && country != Config.ALLOWED_COUNTRY) block(fg, checking = false)
+            sendBroadcast(
+                Intent(BlockActivity.ACTION_RESULT).setPackage(packageName)
+                    .putExtra(BlockActivity.EXTRA_COUNTRY, country)
+            )
+            if (country != Config.ALLOWED_COUNTRY) {
+                protectedInForeground()?.let { block(it, checking = false) }
+            }
         }
     }
 
     private fun block(pkg: String, checking: Boolean) {
+        val now = System.currentTimeMillis()
+        if (now - lastBlockAt < 800) return
+        lastBlockAt = now
         performGlobalAction(GLOBAL_ACTION_HOME)
         startActivity(
             Intent(this, BlockActivity::class.java)

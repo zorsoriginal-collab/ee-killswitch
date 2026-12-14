@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class KillSwitchService : AccessibilityService() {
@@ -30,6 +31,16 @@ class KillSwitchService : AccessibilityService() {
         super.onServiceConnected()
         getSystemService(ConnectivityManager::class.java)
             .registerDefaultNetworkCallback(netCallback)
+        // Пока страна не подтверждена, Claude приостановлен (если есть Shizuku).
+        scope.launch { Suspender.sync() }
+        recheck(force = true)
+        // Периодическая перепроверка: IP мог смениться без смены сети.
+        scope.launch {
+            while (true) {
+                delay(Config.CACHE_TTL_MS / 2)
+                recheck(force = false)
+            }
+        }
     }
 
     override fun onDestroy() {
@@ -81,6 +92,7 @@ class KillSwitchService : AccessibilityService() {
     private fun onNetworkChanged() {
         GeoChecker.invalidate()
         scope.launch {
+            Suspender.sync()
             protectedInForeground()?.let { block(it, checking = true) }
             recheck(force = true)
         }
@@ -91,6 +103,7 @@ class KillSwitchService : AccessibilityService() {
         checkJob?.cancel()
         checkJob = scope.launch {
             val country = GeoChecker.check()
+            Suspender.sync()
             sendBroadcast(
                 Intent(BlockActivity.ACTION_RESULT).setPackage(packageName)
                     .putExtra(BlockActivity.EXTRA_COUNTRY, country)

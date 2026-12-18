@@ -1,6 +1,6 @@
 # NL Kill Switch для Windows
 
-Закрывает Claude, если IP не нидерландский (или страну не удалось определить).
+Закрывает Claude, если IP не из Нидерландов, Испании или Эстонии (или страну не удалось определить).
 
 - `killswitch.ps1`: закрывает приложение Claude для рабочего стола. Автозапуск при входе в Windows.
 - `extension/`: расширение Chrome / Edge / Brave / Opera / Vivaldi, закрывает вкладки claude.ai, claude.com, anthropic.com.

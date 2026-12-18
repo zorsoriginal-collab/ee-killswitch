@@ -1,8 +1,10 @@
 package nl.killswitch
 
 object Config {
-    /** Разрешённая страна (ISO 3166-1 alpha-2). */
-    const val ALLOWED_COUNTRY = "NL"
+    /** Разрешённые страны (ISO 3166-1 alpha-2): Нидерланды, Испания, Эстония. */
+    val ALLOWED_COUNTRIES = setOf("NL", "ES", "EE")
+
+    fun isAllowedCountry(country: String?): Boolean = country != null && country in ALLOWED_COUNTRIES
 
     /** Приложения, которые блокируются целиком. */
     val BLOCKED_APPS = setOf(

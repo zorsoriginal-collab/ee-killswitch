@@ -71,7 +71,7 @@ class MainActivity : Activity() {
                 text = "1) Включите службу «NL Kill Switch» в спец. возможностях.\n" +
                     "2) Запустите Shizuku и разрешите ему доступ для этого приложения. " +
                     "Тогда Claude (приложение) будет приостанавливаться: серая иконка, не открывается, " +
-                    "пока IP не нидерландский.\n" +
+                    "пока IP не из разрешённых стран (NL, ES, EE).\n" +
                     "3) Без Shizuku работает запасной вариант: Claude закрывается сразу после открытия. " +
                     "Сайт claude.ai в браузере всегда защищён только этим запасным вариантом."
             })
@@ -103,7 +103,7 @@ class MainActivity : Activity() {
             val c = GeoChecker.check()
             Suspender.sync()
             ip.text = "Страна IP: ${c ?: "не определена"}" +
-                (if (c == Config.ALLOWED_COUNTRY) " ✓" else " ✗") +
+                (if (Config.isAllowedCountry(c)) " ✓" else " ✗") +
                 "\n\n" + GeoChecker.lastReport
         }
     }

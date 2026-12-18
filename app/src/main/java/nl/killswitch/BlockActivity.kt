@@ -36,8 +36,8 @@ class BlockActivity : Activity() {
         override fun onReceive(c: Context, i: Intent) {
             val country = i.getStringExtra(EXTRA_COUNTRY)
             show(country, false)
-            // Нидерланды подтверждены: сразу возвращаем пользователя в Claude.
-            if (country == Config.ALLOWED_COUNTRY && targetPkg != null) openTarget()
+            // Разрешённая страна подтверждена: сразу возвращаем пользователя в Claude.
+            if (Config.isAllowedCountry(country) && targetPkg != null) openTarget()
         }
     }
 
@@ -88,19 +88,19 @@ class BlockActivity : Activity() {
         scope.launch {
             val c = GeoChecker.check()
             show(c, false)
-            if (c == Config.ALLOWED_COUNTRY && targetPkg != null) openTarget()
+            if (Config.isAllowedCountry(c) && targetPkg != null) openTarget()
         }
     }
 
     private fun show(country: String?, checking: Boolean) {
-        val ok = !checking && country == Config.ALLOWED_COUNTRY
+        val ok = !checking && Config.isAllowedCountry(country)
         title.text = when {
             checking -> "Проверяю IP…"
-            ok -> "IP нидерландский ✓"
+            ok -> "Страна IP разрешена ✓"
             else -> "Claude заблокирован"
         }
         info.text = when {
-            checking -> "Claude закрыт, пока не подтвердится, что IP нидерландский."
+            checking -> "Claude закрыт, пока не подтвердится, что IP из разрешённой страны."
             ok -> "Можно открывать."
             country == null -> "Не удалось определить страну IP. Проверьте интернет."
             else -> "Текущий IP: $country. Выключите VPN и нажмите «Проверить снова»."

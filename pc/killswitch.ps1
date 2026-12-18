@@ -1,7 +1,7 @@
-﻿# NL Kill Switch for Windows: closes the Claude app when the IP is not Dutch.
+﻿# NL Kill Switch for Windows: closes the Claude app when the IP is not in NL, ES or EE.
 # Started automatically at logon (see install.ps1).
 
-$Allowed       = 'NL'
+$Allowed       = @('NL', 'ES', 'EE')
 $RecheckSec    = 60     # how often to re-check the IP when the network has not changed
 $AppPathRegex  = 'AnthropicClaude|\\WindowsApps\\[^\\]*Claude|\\Programs\\Claude'  # Claude desktop app only, not the Claude Code CLI
 
@@ -29,7 +29,7 @@ $sources = @(
 )
 
 # Country is known if two sources agree (or one answers and the rest fail).
-# Disagreement or no answers gives $null, treated as "not Netherlands".
+# Disagreement or no answers gives $null, treated as "not allowed".
 function Get-Country {
     $counts = @{}
     foreach ($s in $sources) {
@@ -70,7 +70,7 @@ Log "Started"
 while ($true) {
     if ($global:netChanged) {
         $global:netChanged = $false
-        $country = $null                    # treated as "not Netherlands" until checked
+        $country = $null                    # treated as "not allowed" until checked
         Stop-ClaudeApp
         $country = Get-Country
         $checkedAt = Get-Date
@@ -83,6 +83,6 @@ while ($true) {
         $checkedAt = Get-Date
     }
 
-    if ($country -ne $Allowed) { Stop-ClaudeApp }
+    if ($country -notin $Allowed) { Stop-ClaudeApp }
     Start-Sleep -Seconds 1
 }

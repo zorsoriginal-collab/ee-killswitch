@@ -1,7 +1,7 @@
-// NL Kill Switch: закрывает вкладки Claude, если страна IP не Нидерланды (или не определена).
-const ALLOWED = "NL";
+// NL Kill Switch: закрывает вкладки Claude, если страна IP не NL, ES или EE (или не определена).
+const ALLOWED = ["NL", "ES", "EE"];
 const DOMAINS = ["claude.ai", "claude.com", "anthropic.com"];
-const OK_TTL_MS = 15000;   // сколько доверяем подтверждённому «NL»
+const OK_TTL_MS = 15000;   // сколько доверяем подтверждённой разрешённой стране
 
 const SOURCES = [
   { url: "https://www.cloudflare.com/cdn-cgi/trace", parse: t => (t.match(/loc=([A-Z]{2})/) || [])[1] },
@@ -36,18 +36,18 @@ async function detectCountry() {
   const keys = Object.keys(counts);
   const agreed = keys.find(k => counts[k] >= 2);
   if (agreed) return agreed;
-  return keys.length === 1 ? keys[0] : null;   // расхождение или тишина: не Нидерланды
+  return keys.length === 1 ? keys[0] : null;   // расхождение или тишина: страна не разрешена
 }
 
 async function isAllowed(force = false) {
   const fresh = Date.now() - checkedAt < OK_TTL_MS;
-  if (!force && fresh && country === ALLOWED) return true;
+  if (!force && fresh && ALLOWED.includes(country)) return true;
   if (!inflight) {
     inflight = detectCountry()
       .then(c => { country = c; checkedAt = Date.now(); return c; })
       .finally(() => { inflight = null; });
   }
-  return (await inflight) === ALLOWED;
+  return ALLOWED.includes(await inflight);
 }
 
 function isClaudeUrl(url) {

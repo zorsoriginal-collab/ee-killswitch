@@ -13,7 +13,7 @@ import java.net.URL
  * Определяет страну внешнего IP. Все сервисы опрашиваются параллельно;
  * результат готов, как только двое ответили одинаково. Если ответил один
  * (остальные упали), берём его. Если ответы расходятся или нет ни одного,
- * возвращаем null, и kill switch считает это «не Нидерланды».
+ * возвращаем null, и kill switch считает это «страна не разрешена».
  */
 object GeoChecker {
 
@@ -49,7 +49,7 @@ object GeoChecker {
         lastCheckedAt = 0L
     }
 
-    fun isAllowed(): Boolean = lastCountry == Config.ALLOWED_COUNTRY
+    fun isAllowed(): Boolean = Config.isAllowedCountry(lastCountry)
 
     /** Результат подтверждён, но давно: можно пускать, а перепроверку сделать в фоне. */
     fun isStale(): Boolean = System.currentTimeMillis() - lastCheckedAt > Config.CACHE_TTL_MS

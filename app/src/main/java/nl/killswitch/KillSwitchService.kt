@@ -58,7 +58,7 @@ class KillSwitchService : AccessibilityService() {
         if (pkg == packageName || !isProtected(pkg)) return
 
         if (GeoChecker.isAllowed()) {
-            // Нидерланды подтверждены. Если результат старый, перепроверяем в фоне.
+            // Разрешённая страна подтверждена. Если результат старый, перепроверяем в фоне.
             if (GeoChecker.isStale()) recheck(force = false)
             return
         }
@@ -108,7 +108,7 @@ class KillSwitchService : AccessibilityService() {
                 Intent(BlockActivity.ACTION_RESULT).setPackage(packageName)
                     .putExtra(BlockActivity.EXTRA_COUNTRY, country)
             )
-            if (country != Config.ALLOWED_COUNTRY) {
+            if (!Config.isAllowedCountry(country)) {
                 protectedInForeground()?.let { block(it, checking = false) }
             }
         }

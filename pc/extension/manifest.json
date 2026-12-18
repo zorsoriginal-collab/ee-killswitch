@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "NL Kill Switch",
   "version": "1.0",
-  "description": "Закрывает вкладки claude.ai, если IP не нидерландский.",
+  "description": "Закрывает вкладки claude.ai, если IP не из Нидерландов, Испании или Эстонии.",
   "permissions": ["tabs", "alarms"],
   "host_permissions": [
     "https://www.cloudflare.com/*",

@@ -28,7 +28,7 @@
             android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
-            android:taskAffinity="ee.killswitch.block" />
+            android:taskAffinity="nl.killswitch.block" />
 
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

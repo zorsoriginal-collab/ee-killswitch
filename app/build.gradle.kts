@@ -4,10 +4,10 @@ plugins {
 }
 
 android {
-    namespace = "ee.killswitch"
+    namespace = "nl.killswitch"
     compileSdk = 35
     defaultConfig {
-        applicationId = "ee.killswitch"
+        applicationId = "nl.killswitch"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

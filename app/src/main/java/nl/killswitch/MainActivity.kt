@@ -1,4 +1,4 @@
-package ee.killswitch
+package nl.killswitch
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Activity
@@ -68,10 +68,10 @@ class MainActivity : Activity() {
             addView(TextView(this@MainActivity).apply {
                 textSize = 14f
                 setPadding(0, pad / 2, 0, 0)
-                text = "1) Включите службу «EE Kill Switch» в спец. возможностях.\n" +
+                text = "1) Включите службу «NL Kill Switch» в спец. возможностях.\n" +
                     "2) Запустите Shizuku и разрешите ему доступ для этого приложения. " +
                     "Тогда Claude (приложение) будет приостанавливаться: серая иконка, не открывается, " +
-                    "пока IP не эстонский.\n" +
+                    "пока IP не нидерландский.\n" +
                     "3) Без Shizuku работает запасной вариант: Claude закрывается сразу после открытия. " +
                     "Сайт claude.ai в браузере всегда защищён только этим запасным вариантом."
             })

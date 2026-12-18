@@ -1,4 +1,4 @@
-package ee.killswitch
+package nl.killswitch
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
@@ -58,7 +58,7 @@ class KillSwitchService : AccessibilityService() {
         if (pkg == packageName || !isProtected(pkg)) return
 
         if (GeoChecker.isAllowed()) {
-            // Эстония подтверждена. Если результат старый, перепроверяем в фоне.
+            // Нидерланды подтверждены. Если результат старый, перепроверяем в фоне.
             if (GeoChecker.isStale()) recheck(force = false)
             return
         }

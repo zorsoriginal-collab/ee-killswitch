@@ -1,4 +1,4 @@
-package ee.killswitch
+package nl.killswitch
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,7 +13,7 @@ import java.net.URL
  * Определяет страну внешнего IP. Все сервисы опрашиваются параллельно;
  * результат готов, как только двое ответили одинаково. Если ответил один
  * (остальные упали), берём его. Если ответы расходятся или нет ни одного,
- * возвращаем null, и kill switch считает это «не Эстония».
+ * возвращаем null, и kill switch считает это «не Нидерланды».
  */
 object GeoChecker {
 

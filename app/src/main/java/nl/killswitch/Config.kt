@@ -1,8 +1,8 @@
-package ee.killswitch
+package nl.killswitch
 
 object Config {
     /** Разрешённая страна (ISO 3166-1 alpha-2). */
-    const val ALLOWED_COUNTRY = "EE"
+    const val ALLOWED_COUNTRY = "NL"
 
     /** Приложения, которые блокируются целиком. */
     val BLOCKED_APPS = setOf(

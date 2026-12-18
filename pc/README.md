@@ -1,6 +1,6 @@
-# EE Kill Switch для Windows
+# NL Kill Switch для Windows
 
-Закрывает Claude, если IP не эстонский (или страну не удалось определить).
+Закрывает Claude, если IP не нидерландский (или страну не удалось определить).
 
 - `killswitch.ps1`: закрывает приложение Claude для рабочего стола. Автозапуск при входе в Windows.
 - `extension/`: расширение Chrome / Edge / Brave / Opera / Vivaldi, закрывает вкладки claude.ai, claude.com, anthropic.com.
@@ -12,7 +12,7 @@
 3. Расширение: откройте `chrome://extensions` (в Edge `edge://extensions`), включите «Режим разработчика», нажмите «Загрузить распакованное» и выберите папку `pc/extension`. Для режима инкогнито включите в карточке расширения «Разрешить в режиме инкогнито».
    Папку `extension` не удаляйте и не переименовывайте.
 
-Лог: `%LOCALAPPDATA%\EEKillSwitch\log.txt`.
+Лог: `%LOCALAPPDATA%\NLKillSwitch\log.txt`.
 
 ## Удаление
 

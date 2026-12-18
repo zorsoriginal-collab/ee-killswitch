@@ -1,13 +1,13 @@
-﻿# EE Kill Switch for Windows: closes the Claude app when the IP is not Estonian.
+﻿# NL Kill Switch for Windows: closes the Claude app when the IP is not Dutch.
 # Started automatically at logon (see install.ps1).
 
-$Allowed       = 'EE'
+$Allowed       = 'NL'
 $RecheckSec    = 60     # how often to re-check the IP when the network has not changed
 $AppPathRegex  = 'AnthropicClaude|\\WindowsApps\\[^\\]*Claude|\\Programs\\Claude'  # Claude desktop app only, not the Claude Code CLI
 
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$dir = Join-Path $env:LOCALAPPDATA 'EEKillSwitch'
+$dir = Join-Path $env:LOCALAPPDATA 'NLKillSwitch'
 New-Item -ItemType Directory -Force $dir | Out-Null
 $logFile = Join-Path $dir 'log.txt'
 
@@ -19,7 +19,7 @@ function Log($msg) {
 }
 
 # Single instance only.
-$mutex = New-Object System.Threading.Mutex($false, 'Local\EEKillSwitch')
+$mutex = New-Object System.Threading.Mutex($false, 'Local\NLKillSwitch')
 if (-not $mutex.WaitOne(0)) { exit }
 
 $sources = @(
@@ -29,7 +29,7 @@ $sources = @(
 )
 
 # Country is known if two sources agree (or one answers and the rest fail).
-# Disagreement or no answers gives $null, treated as "not Estonia".
+# Disagreement or no answers gives $null, treated as "not Netherlands".
 function Get-Country {
     $counts = @{}
     foreach ($s in $sources) {
@@ -70,7 +70,7 @@ Log "Started"
 while ($true) {
     if ($global:netChanged) {
         $global:netChanged = $false
-        $country = $null                    # treated as "not Estonia" until checked
+        $country = $null                    # treated as "not Netherlands" until checked
         Stop-ClaudeApp
         $country = Get-Country
         $checkedAt = Get-Date

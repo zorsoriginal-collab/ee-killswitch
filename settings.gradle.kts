@@ -4,5 +4,5 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
-rootProject.name = "EstoniaKillSwitch"
+rootProject.name = "NetherlandsKillSwitch"
 include(":app")

@@ -1,4 +1,4 @@
-package ee.killswitch
+package nl.killswitch
 
 import android.content.pm.PackageManager
 import kotlinx.coroutines.Dispatchers
@@ -8,7 +8,7 @@ import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
 
 /**
- * Приостанавливает приложения Claude через Shizuku (`pm suspend`), пока IP не эстонский.
+ * Приостанавливает приложения Claude через Shizuku (`pm suspend`), пока IP не нидерландский.
  * Приостановленное приложение серое, не запускается и не работает в фоне.
  * Желаемое состояние всегда берётся из GeoChecker внутри блокировки, поэтому
  * параллельные вызовы не могут перепутать порядок.

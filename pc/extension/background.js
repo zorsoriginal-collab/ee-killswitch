@@ -1,7 +1,7 @@
-// EE Kill Switch: закрывает вкладки Claude, если страна IP не Эстония (или не определена).
-const ALLOWED = "EE";
+// NL Kill Switch: закрывает вкладки Claude, если страна IP не Нидерланды (или не определена).
+const ALLOWED = "NL";
 const DOMAINS = ["claude.ai", "claude.com", "anthropic.com"];
-const OK_TTL_MS = 15000;   // сколько доверяем подтверждённому «EE»
+const OK_TTL_MS = 15000;   // сколько доверяем подтверждённому «NL»
 
 const SOURCES = [
   { url: "https://www.cloudflare.com/cdn-cgi/trace", parse: t => (t.match(/loc=([A-Z]{2})/) || [])[1] },
@@ -36,7 +36,7 @@ async function detectCountry() {
   const keys = Object.keys(counts);
   const agreed = keys.find(k => counts[k] >= 2);
   if (agreed) return agreed;
-  return keys.length === 1 ? keys[0] : null;   // расхождение или тишина: не Эстония
+  return keys.length === 1 ? keys[0] : null;   // расхождение или тишина: не Нидерланды
 }
 
 async function isAllowed(force = false) {

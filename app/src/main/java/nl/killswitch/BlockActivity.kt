@@ -1,4 +1,4 @@
-package ee.killswitch
+package nl.killswitch
 
 import android.app.Activity
 import android.content.BroadcastReceiver
@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
 class BlockActivity : Activity() {
 
     companion object {
-        const val ACTION_RESULT = "ee.killswitch.RESULT"
+        const val ACTION_RESULT = "nl.killswitch.RESULT"
         const val EXTRA_PACKAGE = "pkg"
         const val EXTRA_CHECKING = "checking"
         const val EXTRA_COUNTRY = "country"
@@ -36,7 +36,7 @@ class BlockActivity : Activity() {
         override fun onReceive(c: Context, i: Intent) {
             val country = i.getStringExtra(EXTRA_COUNTRY)
             show(country, false)
-            // Эстония подтверждена: сразу возвращаем пользователя в Claude.
+            // Нидерланды подтверждены: сразу возвращаем пользователя в Claude.
             if (country == Config.ALLOWED_COUNTRY && targetPkg != null) openTarget()
         }
     }
@@ -96,11 +96,11 @@ class BlockActivity : Activity() {
         val ok = !checking && country == Config.ALLOWED_COUNTRY
         title.text = when {
             checking -> "Проверяю IP…"
-            ok -> "IP эстонский ✓"
+            ok -> "IP нидерландский ✓"
             else -> "Claude заблокирован"
         }
         info.text = when {
-            checking -> "Claude закрыт, пока не подтвердится, что IP эстонский."
+            checking -> "Claude закрыт, пока не подтвердится, что IP нидерландский."
             ok -> "Можно открывать."
             country == null -> "Не удалось определить страну IP. Проверьте интернет."
             else -> "Текущий IP: $country. Выключите VPN и нажмите «Проверить снова»."

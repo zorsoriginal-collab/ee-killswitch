@@ -14,9 +14,9 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew && ./gradlew assembleDebug
-      - run: cp app/build/outputs/apk/debug/app-debug.apk ee-killswitch.apk
+      - run: cp app/build/outputs/apk/debug/app-debug.apk nl-killswitch.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: EE Kill Switch ${{ github.run_number }}
-          files: ee-killswitch.apk
+          name: NL Kill Switch ${{ github.run_number }}
+          files: nl-killswitch.apk
